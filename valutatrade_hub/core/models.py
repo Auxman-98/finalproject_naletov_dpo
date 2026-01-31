@@ -99,3 +99,46 @@ class Wallet(currency_code: str, balance: float):
     def get_balance_info():
         """Выводит информацию о текущем балансе."""
         print(f"Баланс на счёте: {self.balance()} {self.currency_code}")
+
+class Portfolio(user_id: int, wallets: dict[str, Wallet]):
+    """Класс для управления всеми кошельками одного пользователя."""
+    def __init__(self):
+        self._user_id = user_id
+        self._wallets = wallets
+
+    @property
+    def user(self):
+        """Возвращает объект пользователя."""
+        return self._user_id
+
+    @property
+    def wallets(self):
+        """Возвращает копию словаря кошельков."""
+        return self._wallets
+
+    @wallets.setter
+    def wallets(self, new_curr):
+        """Добавляет новый кошелёк в портфолио."""
+        wallets[new_curr] = Wallet(new_curr, 0.0)
+
+    def add_currency(self, currency_code: str):
+        """Добавляет новый кошелёк в портфель (если его ещё нет)."""
+        for code in list(self.wallets()):
+            if code == currency_code:
+                raise ValueError("Кошелёк для данной валюты уже существует!")
+        self.wallets(code)
+
+    def get_total_value(self, base_currency='USD': str):
+        """
+        Возвращает общую стоимость всех валют пользователя в указанной
+        базовой валюте (по курсам, полученным из API, или фиктивным данным).
+        """
+        exchange_rates = {}
+        for code in list(self.wallets()):
+            exchange_rates[code] = 100.00
+        total_value = 0.0
+
+        for code in list(self.wallets()):
+            curr_wallet = self.wallets()[code]
+            total_value += curr_wallet.balance() / exchange_rates[code]
+        return total_value
