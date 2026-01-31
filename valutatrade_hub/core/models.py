@@ -54,8 +54,48 @@ class User(user_id: int, username: str, hashed_password: str, salt: str, registr
         print("Username:", self.username)
         print("Signed up at:", self.registration_date)
 
-    def change_password(self, new_password: str):
+    def change_password(self, new_password):
         """Возвращает новый хешированный пароль."""
         sha256 = hashlib.sha256()
         sha256.update(new_password + self.salt)
         return sha256.hexdigest()
+
+class Wallet(currency_code: str, balance: float):
+    """Класс для представления кошелька для одной конкретной валюты."""
+    def __init__(self):
+        self.currency_code = currency_code
+        self._balance = balance
+
+    @property
+    def balance(self):
+        """Возвращает текущий баланс пользователя."""
+        return self._balance
+
+    @balance.setter
+    def balance(self, new_value):
+        """Изменяет баланс с предварительной валидацией."""
+        if new_value < 0:
+            raise ValueError("Баланс не может быть отрицательным!")
+        if type(new_value) is not float:
+            raise TypeError("Баланс должен быть числом с запятой!")
+
+        self._balance = new_value
+
+    def deposit(self, amount):
+        """Осуществляет пополнение баланса на указанную сумму."""
+        if amount <= 0:
+            raise ValueError("Сумма должна быть положительной!")
+        self.balance(balance() + amount)
+
+    def withdraw(self, amount):
+        """Осуществляет снятие средств (если баланс позволяет)."""
+        if amount <= 0:
+            raise ValueError("Сумма должна быть положительной!")
+        if self.balance() < amount:
+            raise ValueError("Запрошенная сумма превышает текущий баланс!")
+
+        self.balance(balance() - amount)
+
+    def get_balance_info():
+        """Выводит информацию о текущем балансе."""
+        print(f"Баланс на счёте: {self.balance()} {self.currency_code}")
