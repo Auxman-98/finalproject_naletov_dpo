@@ -10,41 +10,41 @@ class User(user_id: int, username: str, hashed_password: str, salt: str, registr
         self._registration_date = registration_date
 
     @property
-    def user_id(self):
+    def user_id(self) -> int:
         """Возвращает уникальный ID пользователя."""
         return self._user_id
 
     @property
-    def username(self):
+    def username(self) -> str:
         """Возвращает логин пользователя."""
         return self._username
 
     @username.setter
-    def username(self, new_username):
+    def username(self, new_username: str):
         """Изменяет логин с предварительной валидацией."""
         if len(new_username) == 0:
             raise ValueError("Имя не может быть пустым.")
         self._username = new_username
 
     @property
-    def hashed_password(self):
+    def hashed_password(self) -> str:
         """Возвращает хешированный пароль пользователя."""
         return self._hashed_password
 
     @property
-    def salt(self):
+    def salt(self) -> str:
         """Возвращает соль к паролю пользователя."""
         return self._salt
 
     @hashed_password.setter
-    def hashed_password(self, new_hash):
+    def hashed_password(self, new_hash: str):
         """Изменяет пароль с предварительной валидацией."""
         if len(new_hash) < 4:
             raise ValueError("Пароль не может быть короче 4 символов.")
         self._hashed_password = new_hash
 
     @property
-    def registration_date(self):
+    def registration_date(self) -> str:
         """Возвращает дату регистрации пользователя."""
         return f"{self._registration_date}"
 
@@ -54,7 +54,7 @@ class User(user_id: int, username: str, hashed_password: str, salt: str, registr
         print("Username:", self.username)
         print("Signed up at:", self.registration_date)
 
-    def change_password(self, new_password):
+    def change_password(self, new_password: str) -> str:
         """Возвращает новый хешированный пароль."""
         sha256 = hashlib.sha256()
         sha256.update(new_password + self.salt)
@@ -67,12 +67,12 @@ class Wallet(currency_code: str, balance: float):
         self._balance = balance
 
     @property
-    def balance(self):
+    def balance(self) -> float:
         """Возвращает текущий баланс пользователя."""
         return self._balance
 
     @balance.setter
-    def balance(self, new_value):
+    def balance(self, new_value: float):
         """Изменяет баланс с предварительной валидацией."""
         if new_value < 0:
             raise ValueError("Баланс не может быть отрицательным!")
@@ -81,13 +81,13 @@ class Wallet(currency_code: str, balance: float):
 
         self._balance = new_value
 
-    def deposit(self, amount):
+    def deposit(self, amount: float):
         """Осуществляет пополнение баланса на указанную сумму."""
         if amount <= 0:
             raise ValueError("Сумма должна быть положительной!")
         self.balance(balance() + amount)
 
-    def withdraw(self, amount):
+    def withdraw(self, amount: float):
         """Осуществляет снятие средств (если баланс позволяет)."""
         if amount <= 0:
             raise ValueError("Сумма должна быть положительной!")
@@ -107,17 +107,17 @@ class Portfolio(user_id: int, wallets: dict[str, Wallet]):
         self._wallets = wallets
 
     @property
-    def user(self):
+    def user(self) -> int:
         """Возвращает объект пользователя."""
         return self._user_id
 
     @property
-    def wallets(self):
+    def wallets(self) -> dict[str, Wallet]:
         """Возвращает копию словаря кошельков."""
         return self._wallets
 
     @wallets.setter
-    def wallets(self, new_curr):
+    def wallets(self, new_curr: str):
         """Добавляет новый кошелёк в портфолио."""
         wallets[new_curr] = Wallet(new_curr, 0.0)
 
@@ -128,7 +128,7 @@ class Portfolio(user_id: int, wallets: dict[str, Wallet]):
                 raise ValueError("Кошелёк для данной валюты уже существует!")
         self.wallets(code)
 
-    def get_total_value(self, base_currency='USD': str):
+    def get_total_value(self, base_currency='USD': str) -> float:
         """
         Возвращает общую стоимость всех валют пользователя в указанной
         базовой валюте (по курсам, полученным из API, или фиктивным данным).
