@@ -44,6 +44,19 @@ def run():
                         portfolio_store, username, password)
                     utils.save_data(USERS, user_store)
                     utils.save_data(PORTFOLIOS, portfolio_store)
+            case "login":
+                if (args[1].lstrip('--') != "username"):
+                    print(f"Неизвестный аргумент {args[1].lstrip('--')}.",\
+                          "Попробуйте снова.")
+                elif (args[3].lstrip('--') != "password"):
+                    print(f"Неизвестный аргумент {args[3].lstrip('--')}.",\
+                          "Попробуйте снова.")
+                else:
+                    username = args[2]
+                    password = args[4]
+
+                    user_store = utils.load_data(USERS)
+                    usecases.login(user_store, username, password)
             case "exit":
                 exit()
             case _:
