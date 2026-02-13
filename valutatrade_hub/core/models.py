@@ -1,8 +1,10 @@
 import hashlib
+import os
 
-class User(user_id: int, username: str, hashed_password: str, salt: str, registration_date: datetime):
+class User():
     """Класс для представления пользователя с защищёнными атрибутами."""
-    def __init__(self):
+    def __init__(self, user_id, username, hashed_password, salt, \
+                 registration_date):
         self._user_id = user_id
         self._username = username
         self._hashed_password = hashed_password
@@ -20,7 +22,7 @@ class User(user_id: int, username: str, hashed_password: str, salt: str, registr
         return self._username
 
     @username.setter
-    def username(self, new_username: str):
+    def username(self, new_username):
         """Изменяет логин с предварительной валидацией."""
         if len(new_username) == 0:
             raise ValueError("Имя не может быть пустым.")
@@ -37,10 +39,11 @@ class User(user_id: int, username: str, hashed_password: str, salt: str, registr
         return self._salt
 
     @hashed_password.setter
-    def hashed_password(self, new_hash: str):
+    def hashed_password(self, new_password):
         """Изменяет пароль с предварительной валидацией."""
-        if len(new_hash) < 4:
+        if len(new_password) < 4:
             raise ValueError("Пароль не может быть короче 4 символов.")
+        new_hash = self.change_password(new_password)
         self._hashed_password = new_hash
 
     @property
@@ -48,21 +51,31 @@ class User(user_id: int, username: str, hashed_password: str, salt: str, registr
         """Возвращает дату регистрации пользователя."""
         return f"{self._registration_date}"
 
+    @classmethod
     def get_user_info(self):
         """Возвращает публичную информацию о пользователе."""
         print("User ID:", self.user_id)
         print("Username:", self.username)
         print("Signed up at:", self.registration_date)
 
-    def change_password(self, new_password: str) -> str:
+    @classmethod
+    def change_password(self, new_password) -> str:
         """Возвращает новый хешированный пароль."""
         sha256 = hashlib.sha256()
-        sha256.update(new_password + self.salt)
-        return sha256.hexdigest()
+        salt = os.urandom(16)
+        sha256.update(new_password + salt)
+        new_hash = sha256.hexdigest()
+        return new_hash
 
-class Wallet(currency_code: str, balance: float):
+    @classmethod
+    def verify_password(self, hash) -> bool:
+        """Проверяет пароль на совпадение."""
+        stored_hash = self.hashed_password
+        return hash == stored_hash
+
+class Wallet():
     """Класс для представления кошелька для одной конкретной валюты."""
-    def __init__(self):
+    def __init__(self, currency_code, balance):
         self.currency_code = currency_code
         self._balance = balance
 
@@ -72,7 +85,7 @@ class Wallet(currency_code: str, balance: float):
         return self._balance
 
     @balance.setter
-    def balance(self, new_value: float):
+    def balance(self, new_value):
         """Изменяет баланс с предварительной валидацией."""
         if new_value < 0:
             raise ValueError("Баланс не может быть отрицательным!")
@@ -81,28 +94,31 @@ class Wallet(currency_code: str, balance: float):
 
         self._balance = new_value
 
-    def deposit(self, amount: float):
+    @classmethod
+    def deposit(self, amount):
         """Осуществляет пополнение баланса на указанную сумму."""
         if amount <= 0:
             raise ValueError("Сумма должна быть положительной!")
-        self.balance(balance() + amount)
+        self.balance(self.balance + amount)
 
-    def withdraw(self, amount: float):
+    @classmethod
+    def withdraw(self, amount):
         """Осуществляет снятие средств (если баланс позволяет)."""
         if amount <= 0:
             raise ValueError("Сумма должна быть положительной!")
-        if self.balance() < amount:
+        if self.balance < amount:
             raise ValueError("Запрошенная сумма превышает текущий баланс!")
 
-        self.balance(balance() - amount)
+        self.balance(self.balance - amount)
 
-    def get_balance_info():
+    @classmethod
+    def get_balance_info(self):
         """Выводит информацию о текущем балансе."""
-        print(f"Баланс на счёте: {self.balance()} {self.currency_code}")
+        print(f"Баланс на счёте: {self.balance} {self.currency_code}")
 
-class Portfolio(user_id: int, wallets: dict[str, Wallet]):
+class Portfolio():
     """Класс для управления всеми кошельками одного пользователя."""
-    def __init__(self):
+    def __init__(self, user_id, wallets):
         self._user_id = user_id
         self._wallets = wallets
 
@@ -117,28 +133,30 @@ class Portfolio(user_id: int, wallets: dict[str, Wallet]):
         return self._wallets
 
     @wallets.setter
-    def wallets(self, new_curr: str):
+    def wallets(self, new_curr):
         """Добавляет новый кошелёк в портфолио."""
-        wallets[new_curr] = Wallet(new_curr, 0.0)
+        self._wallets[new_curr] = Wallet(new_curr, 0.0)
 
-    def add_currency(self, currency_code: str):
+    @classmethod
+    def add_currency(self, currency_code):
         """Добавляет новый кошелёк в портфель (если его ещё нет)."""
-        for code in list(self.wallets()):
+        for code in list(self.wallets):
             if code == currency_code:
                 raise ValueError("Кошелёк для данной валюты уже существует!")
         self.wallets(code)
 
-    def get_total_value(self, base_currency='USD': str) -> float:
+    @classmethod
+    def get_total_value(self, base_currency='USD') -> float:
         """
         Возвращает общую стоимость всех валют пользователя в указанной
         базовой валюте (по курсам, полученным из API, или фиктивным данным).
         """
         exchange_rates = {}
-        for code in list(self.wallets()):
+        for code in list(self.wallets):
             exchange_rates[code] = 100.00
         total_value = 0.0
 
-        for code in list(self.wallets()):
-            curr_wallet = self.wallets()[code]
-            total_value += curr_wallet.balance() / exchange_rates[code]
+        for code in list(self.wallets):
+            curr_wallet = self.wallets[code]
+            total_value += curr_wallet.balance / exchange_rates[code]
         return total_value
