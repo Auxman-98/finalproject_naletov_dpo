@@ -50,3 +50,37 @@ def register(user_store, portfolio_store, username, password) \
         print(f"{e}")
     finally:
         return (user_store, portfolio_store)
+
+def login(user_store, username, password):
+    """
+    Осуществляет вход зарегистрированного пользователя на платформу и
+    фиксирует текущую сессию. Перед самой операцией проверяет наличие логина
+    <username> в хранилище данных, затем - соответствие введённого паспорта
+    <password> с сохранённым в том же хранилище.
+
+    Args:
+        user_store (list(dict)): Хранилище данных о пользователях.
+        username (str): Логин, с которым входит пользователь.
+        password (str): Пароль, который вводит пользователь.
+
+    Returns:
+        (None): функция фиксирует сессию внутри платформы.
+    """
+    usernames = [user_store[i]['username'] \
+                 for i in range(len(user_store))]
+    if username not in usernames:
+        print(f"Пользователь '{username}' не найден.")
+    else:
+        for i in range(len(user_store)):
+            if username == user_store[i]['username']:
+                curr_user = models.User(
+                    user_store[i]['user_id'],
+                    user_store[i]['username'],
+                    user_store[i]['hashed_password'],
+                    user_store[i]['salt'],
+                    user_store[i]['registration_date']
+                                       )
+                if not curr_user.verify_password(password):
+                    print("Неверный пароль.")
+                else:
+                    print(f"Вы вошли как '{username}'.")

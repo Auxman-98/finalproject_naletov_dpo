@@ -63,15 +63,19 @@ class User():
         """Возвращает новый хешированный пароль."""
         sha256 = hashlib.sha256()
         salt = os.urandom(16)
-        sha256.update(new_password + salt)
+        sha256.update(new_password.encode('utf-8') + salt)
         new_hash = sha256.hexdigest()
         return new_hash
 
     @classmethod
-    def verify_password(self, hash) -> bool:
+    def verify_password(self, password) -> bool:
         """Проверяет пароль на совпадение."""
+        sha256 = hashlib.sha256()
+        stored_salt = self.salt.encode('utf-8')
+        sha256.update(password.encode('utf-8') + stored_salt)
+        curr_hash = sha256.hexdigest()
         stored_hash = self.hashed_password
-        return hash == stored_hash
+        return curr_hash == stored_hash
 
 class Wallet():
     """Класс для представления кошелька для одной конкретной валюты."""
